@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRICOLATES – Plateforme de Services à la Demande 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:    #1a56db;
+  --blue2:   #3b82f6;
+  --sky:     #e8f0fe;
+  --accent:  #f97316;
+  --accent2: #fff3e8;
+  --green:   #16a34a;
+  --green2:  #dcfce7;
+  --red:     #dc2626;
+  --red2:    #fee2e2;
+  --yellow:  #ca8a04;
+  --yellow2: #fef9c3;
+  --bg:      #f8fafc;
+  --card:    #ffffff;
+  --border:  #e2e8f0;
+  --text:    #0f172a;
+  --sub:     #475569;
+  --muted:   #94a3b8;
+  --w: 100vw; --h: 100vh;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text)}
+
+/* ─── SLIDE ENGINE ─── */
+.deck{width:100vw;height:100vh;position:relative}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:3.5rem 3rem 5rem;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s ease,transform .5s ease;
+  transform:translateY(24px);
+  overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.slide.exit{opacity:0;transform:translateY(-24px)}
+
+/* staggered children */
+.slide.active .s1{animation:up .5s .05s both}
+.slide.active .s2{animation:up .5s .12s both}
+.slide.active .s3{animation:up .5s .19s both}
+.slide.active .s4{animation:up .5s .26s both}
+.slide.active .s5{animation:up .5s .33s both}
+.slide.active .s6{animation:up .5s .40s both}
+.slide.active .s7{animation:up .5s .47s both}
+.slide.active .s8{animation:up .5s .54s both}
+.slide.active .s9{animation:up .5s .61s both}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scalein{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes barfill{from{width:0}to{width:var(--w)}}
+@keyframes spin{to{stroke-dashoffset:0}}
+
+/* ─── TYPOGRAPHY ─── */
+.tag{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);background:var(--sky);border-radius:99px;padding:.25rem .75rem;margin-bottom:.75rem}
+.tag.accent{color:var(--accent);background:var(--accent2)}
+.tag.green{color:var(--green);background:var(--green2)}
+h1.hero{font-family:'Fraunces',serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:900;line-height:1.05;color:var(--text);margin-bottom:.4rem}
+h2.title{font-family:'Fraunces',serif;font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700;line-height:1.1;color:var(--text);margin-bottom:.3rem;text-align:center}
+.subtitle{font-size:.95rem;color:var(--sub);text-align:center;margin-bottom:2rem}
+.note{font-size:.72rem;color:var(--muted);font-style:italic;margin-top:.75rem}
+
+/* ─── LAYOUT HELPERS ─── */
+.row{display:flex;gap:1.5rem;width:100%;max-width:1060px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.col{flex:1;min-width:200px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:1040px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;width:100%;max-width:1060px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;width:100%;max-width:1060px}
+.center{display:flex;flex-direction:column;align-items:center}
+
+/* ─── CARDS ─── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;transition:box-shadow .2s,transform .2s;position:relative;overflow:hidden}
+.card:hover{box-shadow:0 8px 32px rgba(0,0,0,.09);transform:translateY(-2px)}
+.card.blue{border-top:3px solid var(--blue)}
+.card.accent{border-top:3px solid var(--accent)}
+.card.green{border-top:3px solid var(--green)}
+.card.red{border-top:3px solid var(--red)}
+.card.yellow{border-top:3px solid var(--yellow)}
+.card-title{font-size:.9rem;font-weight:700;color:var(--text);margin:.5rem 0 .3rem}
+.card-body{font-size:.78rem;color:var(--sub);line-height:1.55}
+
+/* ─── STAT CHIP ─── */
+.stat{background:var(--sky);border-radius:12px;padding:1rem 1.2rem;text-align:center}
+.stat-val{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--blue);line-height:1}
+.stat-label{font-size:.72rem;color:var(--sub);margin-top:.25rem}
+.stat.green-bg{background:var(--green2)}.stat.green-bg .stat-val{color:var(--green)}
+.stat.accent-bg{background:var(--accent2)}.stat.accent-bg .stat-val{color:var(--accent)}
+
+/* ─── ICON CIRCLE ─── */
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-bottom:.6rem}
+.ic.blue{background:var(--sky)}.ic.blue svg{stroke:var(--blue)}
+.ic.accent{background:var(--accent2)}.ic.accent svg{stroke:var(--accent)}
+.ic.green{background:var(--green2)}.ic.green svg{stroke:var(--green)}
+.ic.red{background:var(--red2)}.ic.red svg{stroke:var(--red)}
+.ic.yellow{background:var(--yellow2)}.ic.yellow svg{stroke:var(--yellow)}
+.ic svg{width:22px;height:22px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ─── PROGRESS BAR ─── */
+.prog-wrap{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:.35rem}
+.prog-fill{height:100%;border-radius:3px;background:var(--blue);transition:width 1.2s .3s ease}
+.slide.active .prog-fill{width:var(--pct) !important}
+
+/* ─── PILL ROW ─── */
+.pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--card);border:1.5px solid var(--border);border-radius:99px;padding:.3rem .85rem;font-size:.78rem;font-weight:500;margin:.2rem}
+.pill svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2;flex-shrink:0}
+
+/* ─── SECTION DIVIDER SLIDE ─── */
+.section-slide{background:var(--blue)!important}
+.section-slide *{color:#fff!important}
+.section-slide .section-num{font-family:'Fraunces',serif;font-size:9rem;font-weight:900;opacity:.12;position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);pointer-events:none;line-height:1}
+.section-slide h2.title{color:#fff!important;font-size:clamp(2rem,4vw,3.2rem)}
+.section-slide .subtitle{color:rgba(255,255,255,.75)!important}
+.section-slide .stag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:.25rem .85rem;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#fff;margin-bottom:.75rem}
+
+/* ─── COVER ─── */
+#s1{background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 60%,#fff7ed 100%)!important}
+.cover-logo{font-family:'Fraunces',serif;font-size:clamp(3.5rem,8vw,7rem);font-weight:900;color:var(--blue);letter-spacing:-.02em;line-height:1}
+.cover-line{width:60px;height:4px;background:var(--accent);border-radius:2px;margin:.75rem 0}
+
+/* ─── TEAM BADGE ─── */
+.team-badge{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1.5px solid var(--border);border-radius:99px;padding:.35rem 1rem;font-size:.82rem;font-weight:500;margin:.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.team-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+
+/* ─── TABLE ─── */
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.tbl th{background:var(--sky);color:var(--blue);font-weight:700;padding:.55rem .8rem;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.tbl td{padding:.55rem .8rem;border-bottom:1px solid var(--border);color:var(--sub);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .pos{color:var(--green);font-weight:700}
+.tbl .neg{color:var(--red);font-weight:700}
+.tbl .hl{background:var(--sky)}
+
+/* ─── GANTT ─── */
+.gantt-wrap{width:100%;max-width:980px}
+.gantt-row{display:grid;grid-template-columns:210px 1fr;gap:.6rem;margin-bottom:.45rem;align-items:center}
+.gantt-label{font-size:.72rem;color:var(--text);text-align:right;padding-right:.4rem;font-weight:500;line-height:1.3}
+.gantt-months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.g-bar{height:24px;border-radius:5px;display:flex;align-items:center;padding-left:.5rem;font-size:.6rem;font-weight:700;color:#fff;position:relative;overflow:hidden}
+.g-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.g-bar.p1{background:var(--blue)}
+.g-bar.p2{background:var(--accent)}
+.g-bar.p3{background:var(--green)}
+.g-empty{height:24px;background:var(--border);border-radius:4px;opacity:.3}
+.gantt-mhdr{display:grid;grid-template-columns:210px 1fr;gap:.6rem;margin-bottom:.3rem}
+.gantt-months-hdr{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.g-mlabel{font-size:.62rem;color:var(--muted);font-weight:700;text-align:center}
+
+/* ─── RISK MATRIX ─── */
+.rmatrix{display:grid;grid-template-columns:32px 1fr 1fr;grid-template-rows:32px 1fr 1fr;gap:3px;width:100%;max-width:440px}
+.rm-corner{background:transparent}
+.rm-hdr{display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);padding:.2rem}
+.rm-side{display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);padding:.2rem;writing-mode:vertical-rl;transform:rotate(180deg)}
+.rm-cell{border-radius:10px;padding:.75rem;display:flex;flex-direction:column;gap:.4rem;min-height:90px}
+.rm-crit{background:var(--red2);border:1.5px solid #fca5a5}
+.rm-warn{background:var(--yellow2);border:1.5px solid #fde047}
+.rm-ok{background:var(--green2);border:1.5px solid #86efac}
+.rm-med{background:#fff7ed;border:1.5px solid #fdba74}
+.rm-risk-tag{border-radius:6px;padding:.3rem .5rem;font-size:.68rem;font-weight:600}
+.rm-crit .rm-risk-tag{background:#fee2e2;color:var(--red)}
+.rm-warn .rm-risk-tag{background:#fef9c3;color:var(--yellow)}
+.rm-ok .rm-risk-tag{background:var(--green2);color:var(--green)}
+.rm-med .rm-risk-tag{background:#ffedd5;color:var(--accent)}
+
+/* ─── PHONE MOCKUP ─── */
+.phone{width:185px;height:370px;background:#1e293b;border-radius:36px;border:3px solid #334155;overflow:hidden;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);flex-shrink:0;animation:float 4s ease-in-out infinite}
+.ph-notch{width:80px;height:22px;background:#0f172a;border-radius:0 0 14px 14px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:4px;position:relative;z-index:5}
+.ph-cam{width:7px;height:7px;border-radius:50%;background:#1e293b;border:1.5px solid #334155}
+.ph-spk{width:26px;height:4px;background:#334155;border-radius:2px}
+.ph-screen{background:linear-gradient(180deg,#0f172a,#1e293b);height:calc(100% - 26px);padding:.65rem .55rem .4rem;overflow:hidden}
+.ph-sb{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.ph-time{font-size:.48rem;font-weight:700;color:#fff}
+.ph-icons{display:flex;align-items:center;gap:2px}
+.ph-sig{display:flex;gap:1px;align-items:flex-end}
+.ph-sig span{background:#fff;border-radius:1px}
+.ph-sig span:nth-child(1){width:2px;height:4px}
+.ph-sig span:nth-child(2){width:2px;height:6px}
+.ph-sig span:nth-child(3){width:2px;height:8px;opacity:.35}
+.ph-bat{width:14px;height:7px;border:1.5px solid #fff;border-radius:2px;position:relative;margin-left:2px}
+.ph-bat::after{content:'';position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:2px;height:4px;background:#fff;border-radius:0 1px 1px 0}
+.ph-bat-fill{position:absolute;left:1px;top:1px;height:3px;width:70%;background:#22c55e;border-radius:1px}
+.ph-header{background:linear-gradient(135deg,var(--blue),#60a5fa);border-radius:10px;padding:.5rem .65rem;margin-bottom:.4rem;display:flex;align-items:center;justify-content:space-between}
+.ph-logo{font-size:.55rem;font-weight:900;color:#fff;font-family:'Fraunces',serif}
+.ph-notif{width:15px;height:15px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.42rem;font-weight:700;color:#fff}
+.ph-search{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:.32rem .5rem;font-size:.47rem;color:#94a3b8;margin-bottom:.4rem;display:flex;align-items:center;gap:.25rem}
+.ph-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-bottom:.4rem}
+.ph-cat{background:rgba(255,255,255,.06);border-radius:7px;padding:.32rem .2rem;text-align:center;font-size:.42rem;color:#cbd5e1}
+.ph-cat-icon{font-size:.8rem;display:block;margin-bottom:1px}
+.ph-section-title{font-size:.47rem;color:#94a3b8;margin-bottom:.25rem;font-weight:600;letter-spacing:.05em}
+.ph-card{background:rgba(255,255,255,.06);border-radius:7px;padding:.35rem;margin-bottom:.25rem;display:flex;align-items:center;gap:.35rem}
+.ph-av{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0}
+.ph-info{flex:1;min-width:0}
+.ph-name{font-size:.47rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-meta{font-size:.4rem;color:#94a3b8}
+.ph-star{font-size:.42rem;color:#fbbf24}
+.ph-badge{background:rgba(34,197,94,.18);color:#22c55e;font-size:.37rem;padding:1px 4px;border-radius:3px;font-weight:600;margin-top:1px;display:inline-block}
+.ph-price{font-size:.48rem;font-weight:700;color:#60a5fa}
+
+/* ─── CHECKLIST ─── */
+.chk{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.5rem;font-size:.82rem;color:var(--sub)}
+.chk-icon{width:18px;height:18px;border-radius:5px;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.chk-icon svg{width:12px;height:12px;fill:none;stroke:var(--blue);stroke-width:2.5}
+.chk-icon.ac{background:var(--accent2)}.chk-icon.ac svg{stroke:var(--accent)}
+.chk-icon.gn{background:var(--green2)}.chk-icon.gn svg{stroke:var(--green)}
+
+/* ─── TIMELINE STEPS ─── */
+.steps{display:flex;gap:0;width:100%;max-width:900px}
+.step{flex:1;text-align:center;position:relative}
+.step:not(:last-child)::after{content:'';position:absolute;top:18px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+.step-dot{width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;position:relative;z-index:1;font-size:.75rem;font-weight:700;color:#fff;box-shadow:0 0 0 4px var(--sky)}
+.step-title{font-size:.75rem;font-weight:700;margin-bottom:.25rem}
+.step-body{font-size:.68rem;color:var(--sub)}
+
+/* ─── AI CHAT ─── */
+.chat-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:1.2rem;width:100%;max-width:360px}
+.chat-header{display:flex;align-items:center;gap:.6rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);margin-bottom:.75rem}
+.chat-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#60a5fa);display:flex;align-items:center;justify-content:center}
+.chat-av svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2}
+.chat-online{font-size:.65rem;color:var(--green);font-weight:600}
+.chat-msg{display:flex;gap:.4rem;margin-bottom:.55rem;align-items:flex-end}
+.chat-msg.u{flex-direction:row-reverse}
+.chat-bub{border-radius:12px;padding:.45rem .65rem;font-size:.72rem;line-height:1.45;max-width:82%}
+.chat-bub.bot{background:var(--sky);color:var(--text)}
+.chat-bub.u{background:var(--blue);color:#fff}
+.chat-inp{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:.35rem .65rem;font-size:.68rem;color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin-top:.4rem}
+
+/* ─── BOOKING STEPS ─── */
+.booking-step{display:flex;align-items:center;gap:.85rem;margin-bottom:.75rem}
+.booking-num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.booking-text{flex:1}
+.booking-title{font-size:.82rem;font-weight:600;color:var(--text)}
+.booking-sub{font-size:.72rem;color:var(--sub)}
+
+/* ─── PAYMENT CARD ─── */
+.pay-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.pay-icon{width:36px;height:36px;border-radius:9px;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pay-icon svg{width:18px;height:18px;fill:none;stroke:var(--blue);stroke-width:2}
+.pay-name{font-size:.82rem;font-weight:700;color:var(--text)}
+.pay-desc{font-size:.72rem;color:var(--sub)}
+
+/* ─── GEO CARD ─── */
+.geo-map{width:100%;height:160px;background:linear-gradient(135deg,#dbeafe 0%,#eff6ff 50%,#dbeafe 100%);border-radius:12px;border:1.5px solid var(--border);position:relative;overflow:hidden;margin-bottom:.75rem}
+.geo-grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(59,130,246,.06) 0px,rgba(59,130,246,.06) 1px,transparent 1px,transparent 32px),repeating-linear-gradient(90deg,rgba(59,130,246,.06) 0px,rgba(59,130,246,.06) 1px,transparent 1px,transparent 32px)}
+.geo-pin{position:absolute;display:flex;flex-direction:column;align-items:center}
+.geo-pin-body{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.geo-pin-lbl{font-size:.55rem;font-weight:700;background:rgba(255,255,255,.9);padding:1px 5px;border-radius:4px;margin-top:3px;white-space:nowrap}
+
+/* ─── SUPPORT CARD ─── */
+.support-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:1rem;display:flex;gap:.75rem;align-items:flex-start}
+.sup-ic{width:40px;height:40px;border-radius:10px;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sup-ic svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2}
+
+/* ─── WEB FEATURE ─── */
+.web-feat{display:flex;gap:.75rem;align-items:flex-start;padding:.85rem;background:var(--card);border:1.5px solid var(--border);border-radius:12px}
+.web-num{width:28px;height:28px;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ─── FEATURES SUMMARY TABLE ─── */
+.feat-col{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1rem;flex:1;min-width:200px}
+.feat-col-hdr{background:var(--sky);border-radius:8px;padding:.4rem .7rem;font-size:.7rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.65rem;display:flex;align-items:center;gap:.4rem}
+.feat-col-hdr svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2}
+.feat-item{display:flex;align-items:center;gap:.4rem;font-size:.74rem;color:var(--sub);padding:.22rem 0;border-bottom:1px solid var(--border)}
+.feat-item:last-child{border-bottom:none}
+.feat-item svg{width:13px;height:13px;fill:none;stroke:var(--blue);stroke-width:2;flex-shrink:0}
+
+/* ─── TECH BADGE ─── */
+.tech-pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:.3rem .65rem;font-size:.73rem;font-weight:500;margin:.18rem}
+.tech-pill svg{width:14px;height:14px;fill:none;stroke:var(--blue);stroke-width:2;flex-shrink:0}
+.tech-pill.accent svg{stroke:var(--accent)}
+.tech-pill.green svg{stroke:var(--green)}
+
+/* ─── DESIGN SYSTEM ─── */
+.color-swatch{width:48px;height:48px;border-radius:10px;border:2px solid var(--border);flex-shrink:0}
+.font-demo{padding:.5rem .75rem;background:var(--bg);border-radius:8px;border:1px solid var(--border)}
+
+/* ─── NAV ─── */
+.nav{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;background:#fff;border:1.5px solid var(--border);border-radius:99px;padding:.6rem 1.2rem;z-index:1000;box-shadow:0 8px 32px rgba(0,0,0,.1)}
+.nav button{background:none;border:none;cursor:pointer;color:var(--sub);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;padding:.35rem .75rem;border-radius:99px;transition:all .2s}
+.nav button:hover{background:var(--sky);color:var(--blue)}
+.nav-dots{display:flex;gap:.3rem;align-items:center}
+.nd{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .25s}
+.nd.on{width:18px;border-radius:3px;background:var(--blue)}
+.slide-count{font-size:.72rem;color:var(--muted);padding:0 .3rem;white-space:nowrap}
+.fs-btn{position:fixed;top:1.2rem;right:1.2rem;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:.35rem .7rem;font-size:.72rem;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--sub);transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.fs-btn:hover{color:var(--blue);border-color:var(--blue)}
+.key-hint{position:fixed;top:1.2rem;left:1.2rem;font-size:.65rem;color:var(--muted);display:flex;gap:.3rem;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:.3rem .65rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.key-hint kbd{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font-family:'DM Sans',sans-serif}
+
+/* ─── SCROLLABLE CONTENT ─── */
+.scroll-content{width:100%;overflow-y:auto;max-height:72vh;display:flex;flex-direction:column;align-items:center;gap:1.2rem;padding-bottom:3.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.scroll-content::-webkit-scrollbar{width:4px}
+.scroll-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+@media(max-width:768px){
+  .slide{padding:2rem 1.2rem 4.5rem}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .row{gap:.75rem}
+  h2.title{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<button class="fs-btn" onclick="toggleFS()">⛶</button>
+<div class="key-hint"><kbd>←</kbd><kbd>→</kbd> naviger</div>
+
+<div class="deck" id="deck">
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 1 — COUVERTURE
+══════════════════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="center s1">
+    <div class="tag s2" style="margin-bottom:.5rem">2026 — Projet de Module</div>
+    <div class="cover-logo s3">BRICOLATES</div>
+    <div class="cover-line s4"></div>
+    <p class="s5" style="font-size:1.1rem;color:var(--sub);margin-bottom:2.5rem;text-align:center;letter-spacing:.06em">Plateforme de Services à la Demande</p>
+    <div class="s6" style="display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-bottom:1rem">
+      <span class="team-badge"><span class="team-dot"></span>Ismail En-Naem</span>
+      <span class="team-badge"><span class="team-dot"></span>Anass Erroudani</span>
+      <span class="team-badge"><span class="team-dot"></span>Hamza Firano</span>
+      <span class="team-badge"><span class="team-dot"></span>Yassine Ziani</span>
+    </div>
+    <div class="s7" style="display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-top:.5rem">
+      <span class="pill"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>Maroc</span>
+      <span class="pill"><svg viewBox="0 0 24 24"><path d="M12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>Flutter</span>
+      <span class="pill"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Node.js</span>
+      <span class="pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.76 8.81a19.79 19.79 0 0 1-3.07-8.68A2 2 0 0 1 3.68 0h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 7.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>AWS</span>
+      <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>IA Intégrée</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 2 — TABLE OF CONTENTS
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="tag s1">Plan de Présentation</div>
+  <h2 class="title s2">Table des Matières</h2>
+  <p class="subtitle s3">A comprehensive overview of BRICOLATES, from market strategy to technical implementation.</p>
+  <div class="grid2 s4" style="max-width:880px">
+    <div class="card blue" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(3)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--blue);opacity:.35;min-width:2.5rem">01</div>
+      <div><div class="card-title" style="margin:0">Introduction &amp; Innovation</div><div class="card-body">Vision, typologies, méthodes d'innovation</div></div>
+    </div>
+    <div class="card accent" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(6)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--accent);opacity:.35;min-width:2.5rem">02</div>
+      <div><div class="card-title" style="margin:0">Market Analysis &amp; Strategy</div><div class="card-body">Marché, segmentation, avantages concurrentiels</div></div>
+    </div>
+    <div class="card green" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(10)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--green);opacity:.35;min-width:2.5rem">03</div>
+      <div><div class="card-title" style="margin:0">Product Features &amp; App</div><div class="card-body">Fonctionnalités, UX/UI, IA, paiements, géoloc</div></div>
+    </div>
+    <div class="card yellow" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(18)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--yellow);opacity:.35;min-width:2.5rem">04</div>
+      <div><div class="card-title" style="margin:0">Business Model &amp; Finance</div><div class="card-body">Projections financières, revenus, go-to-market</div></div>
+    </div>
+    <div class="card red" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(22)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--red);opacity:.35;min-width:2.5rem">05</div>
+      <div><div class="card-title" style="margin:0">Risques &amp; Timeline</div><div class="card-body">Matrice des risques, Diagramme de Gantt</div></div>
+    </div>
+    <div class="card blue" style="display:flex;gap:1rem;align-items:center;cursor:pointer" onclick="goTo(25)">
+      <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--blue);opacity:.35;min-width:2.5rem">06</div>
+      <div><div class="card-title" style="margin:0">Technical &amp; Website</div><div class="card-body">Stack technique, services & intégrations</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 3 — SECTION 01
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s3">
+  <div class="section-num s1">01</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 01</div>
+    <h2 class="title s3">Introduction &amp; Innovation</h2>
+    <p class="subtitle s4">Project Overview &amp; Vision</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 4 — INNOVATION TYPOLOGY
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="tag s1">Typologie d'Innovation</div>
+  <h2 class="title s2">BRICOLATES = Innovation MULTIPLE (5 types)</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Une approche d'innovation à 360°</p>
+  <div class="grid3 s4" style="max-width:1060px">
+    <div class="card blue">
+      <div class="ic blue">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="card-title">Marketing / Commercial</div>
+      <div class="card-body">Canal 100% digital · Parrainage 50 MAD · Pub ciblée · Commissions 15-20%</div>
+    </div>
+    <div class="card accent">
+      <div class="ic accent">
+        <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </div>
+      <div class="card-title">Produit / Service</div>
+      <div class="card-body">Plateforme digitale · App mobile · Badges · Premium 199 MAD · GPS</div>
+    </div>
+    <div class="card green">
+      <div class="ic green">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="card-title">Procédé / Organisation</div>
+      <div class="card-body">Matching automatisé · Vérification 48h · Escrow · Paiement sécurisé</div>
+    </div>
+    <div class="card blue">
+      <div class="ic blue">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div class="card-title">Technologique</div>
+      <div class="card-body">IA conversationnelle · Assistant IA · GPS · Paiement mobile sécurisé</div>
+    </div>
+    <div class="card yellow" style="grid-column:span 2">
+      <div style="display:flex;align-items:flex-start;gap:1rem">
+        <div class="ic yellow" style="flex-shrink:0">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Modèle d'Affaires</div>
+          <div class="card-body">Commissions 15-20% par transaction · Abonnement Premium 199 MAD/mois · Publicité ciblée pour entreprises · Services additionnels (assurance, garanties)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 5 — INNOVATION METHODS
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="tag s1">Méthodologie</div>
+  <h2 class="title s2">Méthodes d'Innovation Utilisées</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem"></p>
+  <div class="grid4 s4" style="max-width:1040px">
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+      <div class="card-title">Design Thinking</div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;margin-top:.5rem">
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Observer</div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Comprendre</div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Imaginer</div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Prototyper</div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Tester</div>
+      </div>
+    </div>
+    <div class="card accent">
+      <div class="ic accent"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div>
+      <div class="card-title">Lean Startup</div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;margin-top:.5rem">
+        <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Construire</div>
+        <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Tester</div>
+        <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Apprendre</div>
+      </div>
+    </div>
+    <div class="card green">
+      <div class="ic green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div class="card-title">Stage-Gate</div>
+      <div class="card-body" style="margin-top:.5rem">Validation par étapes avec GO / NO-GO à chaque Gate</div>
+      <div style="display:flex;gap:.4rem;margin-top:.75rem">
+        <span style="padding:.2rem .6rem;background:var(--green2);border-radius:6px;font-size:.7rem;font-weight:700;color:var(--green)">GO ✓</span>
+        <span style="padding:.2rem .6rem;background:var(--red2);border-radius:6px;font-size:.7rem;font-weight:700;color:var(--red)">NO-GO ✗</span>
+      </div>
+    </div>
+    <div class="card yellow">
+      <div class="ic yellow"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="card-title">Open Innovation</div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;margin-top:.5rem">
+        <div class="chk"><div class="chk-icon" style="background:var(--yellow2)"><svg viewBox="0 0 24 24" style="stroke:var(--yellow)"><polyline points="20 6 9 17 4 12"/></svg></div>Universités</div>
+        <div class="chk"><div class="chk-icon" style="background:var(--yellow2)"><svg viewBox="0 0 24 24" style="stroke:var(--yellow)"><polyline points="20 6 9 17 4 12"/></svg></div>Startups</div>
+        <div class="chk"><div class="chk-icon" style="background:var(--yellow2)"><svg viewBox="0 0 24 24" style="stroke:var(--yellow)"><polyline points="20 6 9 17 4 12"/></svg></div>Clients</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 6 — SECTION 02
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s6">
+  <div class="section-num s1">02</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 02</div>
+    <h2 class="title s3">Market Analysis &amp; Strategy</h2>
+    <p class="subtitle s4">Context &amp; Opportunity in Morocco</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 7 — MARKET ANALYSIS
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="tag s1">Analyse du Marché</div>
+  <h2 class="title s2">Market Analysis — Context &amp; Opportunity</h2>
+  <p class="subtitle s3" style="margin-bottom:1.2rem">Market Growth Projection · Maroc 2026</p>
+  <div class="row s4">
+    <div class="grid4" style="max-width:680px">
+      <div class="stat"><div class="stat-val">37M</div><div class="stat-label">Population</div></div>
+      <div class="stat"><div class="stat-val">88%</div><div class="stat-label">Internet Penetration</div></div>
+      <div class="stat accent-bg"><div class="stat-val">12 Mrd</div><div class="stat-label">MAD Services Market</div></div>
+      <div class="stat green-bg"><div class="stat-val">+15%</div><div class="stat-label">Annual Growth</div></div>
+    </div>
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.75rem">
+      <div class="card" style="padding:1rem">
+        <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem">Key Drivers</div>
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
+              <div class="ic blue" style="width:28px;height:28px;border-radius:7px;margin:0"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/></svg></div>
+              <span style="font-size:.8rem;font-weight:600">Digitalisation économique</span>
+            </div>
+            <div class="prog-wrap"><div class="prog-fill" style="--pct:85%;width:0"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
+              <div class="ic accent" style="width:28px;height:28px;border-radius:7px;margin:0"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+              <span style="font-size:.8rem;font-weight:600">Urbanisation rapide</span>
+            </div>
+            <div class="prog-wrap"><div class="prog-fill" style="--pct:72%;width:0;background:var(--accent)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
+              <div class="ic green" style="width:28px;height:28px;border-radius:7px;margin:0"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07"/></svg></div>
+              <span style="font-size:.8rem;font-weight:600">Adoption mobile croissante</span>
+            </div>
+            <div class="prog-wrap"><div class="prog-fill" style="--pct:90%;width:0;background:var(--green)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 8 — MARKET SEGMENTATION
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="tag s1">Segmentation</div>
+  <h2 class="title s2">Market Segmentation — Ciblage Stratégique</h2>
+  <p class="subtitle s3" style="margin-bottom:1.2rem">Déploiement Géographique · Villes Cibles</p>
+  <div class="row s4">
+    <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:.8rem">
+      <div class="card blue">
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+          <div class="ic blue" style="margin:0"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div class="tag" style="margin:0">Segment Primaire</div>
+        </div>
+        <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--blue)">2,5M</div>
+        <div style="font-size:.78rem;color:var(--sub)">personnes · Urbains 25-45 ans, revenus moyens à élevés</div>
+        <div style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.3rem">
+          <span class="pill" style="font-size:.7rem">Casablanca</span><span class="pill" style="font-size:.7rem">Rabat</span><span class="pill" style="font-size:.7rem">Kénitra</span>
+        </div>
+      </div>
+      <div class="card accent">
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+          <div class="ic accent" style="margin:0"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+          <div class="tag accent" style="margin:0">Segment Secondaire</div>
+        </div>
+        <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--accent)">500K</div>
+        <div style="font-size:.78rem;color:var(--sub)">entités · PME &amp; TPE, événements spéciaux</div>
+        <div style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.3rem">
+          <span class="pill" style="font-size:.7rem">Tanger</span><span class="pill" style="font-size:.7rem">Marrakech</span>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px">
+      <div class="geo-map">
+        <div class="geo-grid"></div>
+        <div class="geo-pin" style="left:38%;top:42%">
+          <div class="geo-pin-body" style="background:var(--blue);color:var(--blue)"></div>
+          <div class="geo-pin-lbl">Casablanca ★</div>
+        </div>
+        <div class="geo-pin" style="left:30%;top:28%">
+          <div class="geo-pin-body" style="background:var(--blue);color:var(--blue)"></div>
+          <div class="geo-pin-lbl">Rabat</div>
+        </div>
+        <div class="geo-pin" style="left:21%;top:20%">
+          <div class="geo-pin-body" style="background:var(--accent);color:var(--accent)"></div>
+          <div class="geo-pin-lbl">Kénitra</div>
+        </div>
+        <div class="geo-pin" style="left:17%;top:8%">
+          <div class="geo-pin-body" style="background:var(--accent);color:var(--accent)"></div>
+          <div class="geo-pin-lbl">Tanger</div>
+        </div>
+        <div class="geo-pin" style="left:38%;top:72%">
+          <div class="geo-pin-body" style="background:var(--accent);color:var(--accent)"></div>
+          <div class="geo-pin-lbl">Marrakech</div>
+        </div>
+        <div style="position:absolute;bottom:.5rem;right:.6rem;font-size:.55rem;color:var(--sub);display:flex;gap:.5rem">
+          <span style="display:flex;align-items:center;gap:.2rem"><span style="width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block"></span>Primaire</span>
+          <span style="display:flex;align-items:center;gap:.2rem"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>Secondaire</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 9 — VALUE PROPOSITION
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="tag s1">Proposition de Valeur</div>
+  <h2 class="title s2">Concept &amp; Value Proposition</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Connecter clients et prestataires de confiance</p>
+  <div class="grid2 s4" style="max-width:900px">
+    <div class="card blue">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div class="ic blue" style="margin:0"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div style="font-size:1rem;font-weight:700;color:var(--blue)">Pour les Clients</div>
+      </div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Accès rapide aux services</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Prestataires vérifiés</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Tarifs transparents</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Paiement sécurisé</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Notation &amp; feedback</div>
+    </div>
+    <div class="card accent">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div class="ic accent" style="margin:0"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <div style="font-size:1rem;font-weight:700;color:var(--accent)">Pour les Prestataires</div>
+      </div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Flux de clients régulier</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Flexibilité horaires</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Visibilité en ligne</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Paiements garantis</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Développement activité</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 10 — SECTION 03
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s10">
+  <div class="section-num s1">03</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 03</div>
+    <h2 class="title s3">Product Features &amp; App</h2>
+    <p class="subtitle s4">Application Mobile BRICOLATES — Le bon pro au bon moment</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 11 — MAIN FEATURES
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="tag s1">Fonctionnalités</div>
+  <h2 class="title s2">Main Features</h2>
+  <p class="subtitle s3" style="margin-bottom:1.2rem">Une expérience utilisateur fluide et sécurisée</p>
+  <div class="grid3 s4" style="max-width:1040px">
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+      <div class="card-title">Application Mobile</div>
+      <div class="card-body">iOS &amp; Android natifs pour une performance optimale</div>
+    </div>
+    <div class="card accent">
+      <div class="ic accent"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+      <div class="card-title">Recherche Intelligente</div>
+      <div class="card-body">Par catégorie et localisation précise</div>
+    </div>
+    <div class="card green">
+      <div class="ic green"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+      <div class="card-title">Paiement Sécurisé</div>
+      <div class="card-body">CMI, Cash et Mobile Money intégrés</div>
+    </div>
+    <div class="card yellow">
+      <div class="ic yellow"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="card-title">Notation &amp; Reviews</div>
+      <div class="card-body">Système transparent de feedback vérifié</div>
+    </div>
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="card-title">Chat Temps Réel</div>
+      <div class="card-body">Communication directe et instantanée</div>
+    </div>
+    <div class="card red">
+      <div class="ic red"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+      <div class="card-title">Géolocalisation</div>
+      <div class="card-body">Matching géographique pour la proximité</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 12 — DESIGN SYSTEM
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="tag s1">Design System</div>
+  <h2 class="title s2">Design System &amp; Visual Identity</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Palette, typographie, logo et iconographie</p>
+  <div class="grid2 s4" style="max-width:900px;align-items:start">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">
+        <div class="ic blue" style="margin:0;width:28px;height:28px;border-radius:7px"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="13" r="2.5"/><circle cx="6.5" cy="19" r="2.5"/></svg></div>
+        Palette de Couleurs
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div style="display:flex;align-items:center;gap:.75rem"><div class="color-swatch" style="background:#1a56db"></div><div><div style="font-size:.8rem;font-weight:600">Primaire #0a6cda</div><div style="font-size:.7rem;color:var(--sub)">Bleu principal · Boutons, liens, accents</div></div></div>
+        <div style="display:flex;align-items:center;gap:.75rem"><div class="color-swatch" style="background:#00c4f9"></div><div><div style="font-size:.8rem;font-weight:600">Secondaire #00c4f9</div><div style="font-size:.7rem;color:var(--sub)">Bleu ciel · Highlights, graphiques</div></div></div>
+        <div style="display:flex;align-items:center;gap:.75rem"><div class="color-swatch" style="background:#F4A261"></div><div><div style="font-size:.8rem;font-weight:600">Accent #F4A261</div><div style="font-size:.7rem;color:var(--sub)">Orange · CTAs, badges importants</div></div></div>
+        <div style="display:flex;align-items:center;gap:.75rem"><div class="color-swatch" style="background:#2D3748"></div><div><div style="font-size:.8rem;font-weight:600">Texte #2D3748</div><div style="font-size:.7rem;color:var(--sub)">Gris foncé · Corps de texte</div></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">
+          <div class="ic blue" style="margin:0;width:28px;height:28px;border-radius:7px"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></div>
+          Typographie
+        </div>
+        <div class="font-demo" style="margin-bottom:.5rem">
+          <div style="font-size:1.1rem;font-weight:700">Arial Black — Bold</div>
+          <div style="font-size:.7rem;color:var(--sub)">Titres · Taille 28-36pt</div>
+        </div>
+        <div class="font-demo">
+          <div style="font-size:.9rem;font-weight:400">Arial — Regular 14-16pt</div>
+          <div style="font-size:.7rem;color:var(--sub)">Corps de texte · Contenu</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">
+          <div class="ic accent" style="margin:0;width:28px;height:28px;border-radius:7px"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+          Logo &amp; Iconographie
+        </div>
+        <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--blue)">BRICOLATES</div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:.25rem">Icônes monochromes · Style linéaire cohérent</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 13 — USER JOURNEY CLIENT
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="tag s1">UX/UI</div>
+  <h2 class="title s2">User Journey — Écrans Client</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Parcours utilisateur complet</p>
+  <div class="row s4" style="align-items:center">
+    <div class="phone">
+      <div class="ph-notch"><div class="ph-cam"></div><div class="ph-spk"></div><div class="ph-cam"></div></div>
+      <div class="ph-screen">
+        <div class="ph-sb"><div class="ph-time">09:41</div><div class="ph-icons"><div class="ph-sig"><span></span><span></span><span></span></div><div class="ph-bat"><div class="ph-bat-fill"></div></div></div></div>
+        <div class="ph-header"><div class="ph-logo">BRICOLATES</div><div class="ph-notif">3</div></div>
+        <div class="ph-search">🔍 Trouver un service...</div>
+        <div class="ph-cats">
+          <div class="ph-cat"><span class="ph-cat-icon">🔧</span>Plomberie</div>
+          <div class="ph-cat"><span class="ph-cat-icon">⚡</span>Électricité</div>
+          <div class="ph-cat"><span class="ph-cat-icon">🎨</span>Peinture</div>
+          <div class="ph-cat"><span class="ph-cat-icon">🏗️</span>Maçon</div>
+          <div class="ph-cat"><span class="ph-cat-icon">🌿</span>Jardin</div>
+          <div class="ph-cat"><span class="ph-cat-icon">➕</span>Plus</div>
+        </div>
+        <div class="ph-section-title">⭐ RECOMMANDÉS PRÈS DE VOUS</div>
+        <div class="ph-card"><div class="ph-av" style="background:rgba(59,130,246,.3)">👷</div><div class="ph-info"><div class="ph-name">Mohammed A.</div><div class="ph-meta">Plombier · 800m</div><div class="ph-star">★★★★★ 4.9</div><div class="ph-badge">✓ Vérifié</div></div><div class="ph-price">150 MAD</div></div>
+        <div class="ph-card"><div class="ph-av" style="background:rgba(34,197,94,.3)">🔌</div><div class="ph-info"><div class="ph-name">Karim B.</div><div class="ph-meta">Électricien · 1.2km</div><div class="ph-star">★★★★★ 4.8</div><div class="ph-badge">✓ Vérifié</div></div><div class="ph-price">200 MAD</div></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px">
+      <div class="steps" style="flex-direction:column;gap:.5rem">
+        <div style="font-size:.75rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem">Étapes du parcours</div>
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:var(--card);border:1.5px solid var(--border);border-radius:10px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div><div style="font-size:.8rem;font-weight:600">Accueil</div><div style="font-size:.7rem;color:var(--sub)">Catégories &amp; services disponibles</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:var(--card);border:1.5px solid var(--border);border-radius:10px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div><div style="font-size:.8rem;font-weight:600">Recherche</div><div style="font-size:.7rem;color:var(--sub)">Filtres &amp; résultats géolocalisés</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:var(--card);border:1.5px solid var(--border);border-radius:10px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div><div style="font-size:.8rem;font-weight:600">Détails Tâche</div><div style="font-size:.7rem;color:var(--sub)">Création &amp; brief de la demande</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:var(--card);border:1.5px solid var(--border);border-radius:10px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div>
+          <div><div style="font-size:.8rem;font-weight:600">Confirmer</div><div style="font-size:.7rem;color:var(--sub)">Réservation &amp; paiement sécurisé</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 14 — USER PROFILE MANAGEMENT
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="tag s1">Profil Utilisateur</div>
+  <h2 class="title s2">User Profile Management</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Gestion du profil utilisateur · Personnalisation &amp; Sécurité</p>
+  <div class="grid3 s4" style="max-width:1040px">
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div class="card-title">Profil &amp; Paramètres</div>
+      <div class="card-body">Profil complet, adresses multiples et préférences de paiement. Modification profil complet.</div>
+    </div>
+    <div class="card red">
+      <div class="ic red"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <div class="card-title">Sécurité du Compte</div>
+      <div class="card-body">Authentification 2FA · Face ID / Touch ID · Sécurité maximale</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.6rem">
+        <span class="pill" style="font-size:.68rem"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--blue);fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/></svg>2FA</span>
+        <span class="pill" style="font-size:.68rem">Face ID</span>
+        <span class="pill" style="font-size:.68rem">Touch ID</span>
+      </div>
+    </div>
+    <div class="card accent">
+      <div class="ic accent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34L7 3a10 10 0 0 1 12 10 10 10 0 0 1-10 10A10 10 0 0 1 3 13c0-4.17 2.56-7.78 6.28-9.3"/></svg></div>
+      <div class="card-title">Personnalisation</div>
+      <div class="card-body">Support multilingue FR/AR · Mode sombre · Accessibilité</div>
+    </div>
+    <div class="card green" style="grid-column:span 2">
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
+        <div class="ic green" style="margin:0"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div class="card-title" style="margin:0">Gestion des Adresses Multiples</div>
+      </div>
+      <div class="card-body">Enregistrez votre Maison (par défaut) et votre Bureau. Géolocalisation précise avec carte interactive.</div>
+    </div>
+    <div class="card yellow">
+      <div class="ic yellow"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+      <div class="card-title">Moyens de Paiement</div>
+      <div class="card-body">Carte bancaire, Mobile Money, Cash</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 15 — AI ASSISTANT
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s15">
+  <div class="tag s1">Intelligence Artificielle</div>
+  <h2 class="title s2">BRICOLATES AI Assistant</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Intelligence Artificielle Intégrée · FR / AR / Darija</p>
+  <div class="row s4" style="align-items:center">
+    <div class="chat-wrap">
+      <div class="chat-header">
+        <div class="chat-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83"/></svg></div>
+        <div><div style="font-size:.85rem;font-weight:700">Assistant Bricolates</div><div class="chat-online">● En ligne</div></div>
+      </div>
+      <div class="chat-msg"><div class="chat-bub bot">Bonjour ! Comment puis-je vous aider aujourd'hui ?</div></div>
+      <div class="chat-msg u"><div class="chat-bub u">J'ai besoin d'un plombier en urgence pour une fuite d'eau.</div></div>
+      <div class="chat-msg"><div class="chat-bub bot">Je m'en occupe ! 3 plombiers disponibles près de chez vous. Estimation : <strong>~150 MAD</strong>. Disponibilité : <strong>5 min</strong> ✓</div></div>
+      <div class="chat-inp"><span>Écrire votre message... (FR/AR/Darija)</span><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+    </div>
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.75rem">
+      <div class="card blue" style="display:flex;gap:.75rem">
+        <div class="ic blue" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Dialogue naturel FR/AR</div><div class="card-body">Conversation fluide en français et en arabe (Darija)</div></div>
+      </div>
+      <div class="card accent" style="display:flex;gap:.75rem">
+        <div class="ic accent" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Recommandations personnalisées</div><div class="card-body">Basées sur vos besoins spécifiques</div></div>
+      </div>
+      <div class="card green" style="display:flex;gap:.75rem">
+        <div class="ic green" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Estimation instantanée</div><div class="card-body">Prix approximatif calculé immédiatement selon la tâche</div></div>
+      </div>
+      <div class="card yellow" style="display:flex;gap:.75rem">
+        <div class="ic yellow" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Disponibilité temps réel</div><div class="card-body">Matching ultra-rapide avec prestataires à proximité</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 16 — BOOKING & PAYMENT
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s16">
+  <div class="tag s1">Réservation &amp; Paiement</div>
+  <h2 class="title s2">Booking &amp; Secure Payment</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Réservation &amp; Paiement Sécurisé · CMI Intégration</p>
+  <div class="row s4" style="align-items:flex-start">
+    <div class="card" style="flex:1;min-width:250px">
+      <div style="font-weight:700;margin-bottom:1rem;font-size:.9rem;display:flex;align-items:center;gap:.5rem">
+        <div class="ic blue" style="margin:0;width:28px;height:28px;border-radius:7px"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        Processus de Réservation
+      </div>
+      <div class="booking-step"><div class="booking-num">1</div><div class="booking-text"><div class="booking-title">Sélection prestataire</div><div class="booking-sub">Choisir parmi les profils vérifiés</div></div></div>
+      <div class="booking-step"><div class="booking-num">2</div><div class="booking-text"><div class="booking-title">Choix date &amp; heure</div><div class="booking-sub">Planning flexible en temps réel</div></div></div>
+      <div class="booking-step"><div class="booking-num">3</div><div class="booking-text"><div class="booking-title">Confirmation réservation</div><div class="booking-sub">Validation automatique</div></div></div>
+      <div class="booking-step"><div class="booking-num" style="background:var(--accent)">4</div><div class="booking-text"><div class="booking-title">Paiement sécurisé</div><div class="booking-sub">Escrow — libéré après service</div></div></div>
+      <div class="booking-step" style="margin-bottom:0"><div class="booking-num" style="background:var(--green)">5</div><div class="booking-text"><div class="booking-title">Notification envoyée</div><div class="booking-sub">SMS + push au client &amp; prestataire</div></div></div>
+    </div>
+    <div style="flex:1;min-width:250px">
+      <div style="font-weight:700;margin-bottom:.75rem;font-size:.9rem;display:flex;align-items:center;gap:.5rem">
+        <div class="ic accent" style="margin:0;width:28px;height:28px;border-radius:7px"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+        Moyens de Paiement
+      </div>
+      <div class="pay-card"><div class="pay-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div><div><div class="pay-name">Carte Bancaire</div><div class="pay-desc">Intégration CMI · Sécurisé SSL/TLS</div></div></div>
+      <div class="pay-card"><div class="pay-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><div><div class="pay-name">Mobile Money</div><div class="pay-desc">Paiement instantané via mobile</div></div></div>
+      <div class="pay-card"><div class="pay-icon"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="pay-name">Paiement Cash</div><div class="pay-desc">Après la réalisation du service</div></div></div>
+      <div style="background:var(--sky);border-radius:10px;padding:.65rem;margin-top:.5rem;display:flex;align-items:center;gap:.5rem">
+        <div class="ic blue" style="margin:0;width:28px;height:28px;border-radius:7px;flex-shrink:0"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div style="font-size:.75rem;color:var(--sub)"><strong style="color:var(--blue)">Total : 150.00 MAD</strong> · Sécurisé par CMI · Système Escrow</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 17 — GEOLOCATION
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s17">
+  <div class="tag s1">Géolocalisation</div>
+  <h2 class="title s2">Addresses &amp; Geolocation</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">GPS Actif · Carte interactive · Matching géographique</p>
+  <div class="row s4" style="align-items:flex-start">
+    <div style="flex:1;min-width:280px">
+      <div class="geo-map" style="height:200px">
+        <div class="geo-grid"></div>
+        <div class="geo-pin" style="left:50%;top:45%">
+          <div class="geo-pin-body" style="background:var(--blue);width:16px;height:16px;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(26,86,219,.2)"></div>
+          <div class="geo-pin-lbl" style="font-size:.6rem;background:var(--blue);color:#fff;padding:2px 6px;border-radius:4px">📍 Vous êtes ici</div>
+        </div>
+        <div class="geo-pin" style="left:38%;top:35%">
+          <div class="geo-pin-body" style="background:var(--accent)"></div>
+          <div class="geo-pin-lbl">Mohammed · 800m</div>
+        </div>
+        <div class="geo-pin" style="left:63%;top:55%">
+          <div class="geo-pin-body" style="background:var(--accent)"></div>
+          <div class="geo-pin-lbl">Karim · 1.2km</div>
+        </div>
+        <div style="position:absolute;top:.6rem;right:.6rem;background:var(--green);color:#fff;font-size:.55rem;font-weight:700;padding:.2rem .5rem;border-radius:6px">GPS Actif</div>
+      </div>
+      <div style="background:var(--sky);border-radius:10px;padding:.65rem;display:flex;align-items:center;gap:.5rem">
+        <div class="ic blue" style="margin:0;width:28px;height:28px;border-radius:7px;flex-shrink:0"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div style="font-size:.75rem"><div style="font-weight:700;color:var(--text)">Maison · 123 Rue de la Liberté, Casablanca</div><div style="color:var(--sub)">Adresse par défaut</div></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.75rem">
+      <div class="card blue" style="display:flex;gap:.75rem">
+        <div class="ic blue" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Adresses multiples</div><div class="card-body">Enregistrez votre Maison (défaut) et votre Bureau</div></div>
+      </div>
+      <div class="card green" style="display:flex;gap:.75rem">
+        <div class="ic green" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Carte interactive GPS</div><div class="card-body">Positionnement précis en temps réel</div></div>
+      </div>
+      <div class="card accent" style="display:flex;gap:.75rem">
+        <div class="ic accent" style="margin:0;flex-shrink:0"><svg viewBox="0 0 24 24"><line x1="12" y1="22" x2="12" y2="11"/><path d="M5.45 5.11L2 12v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Matching géographique</div><div class="card-body">Calcul de distance · Prestataires à proximité</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 18 — SECTION 04
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s18">
+  <div class="section-num s1">04</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 04</div>
+    <h2 class="title s3">Business Model &amp; Finance</h2>
+    <p class="subtitle s4">Projections · Revenus · Go-to-Market · Cadre légal</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 19 — FINANCIAL PROJECTIONS
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s19">
+  <div class="tag s1">Finances</div>
+  <h2 class="title s2">Financial Projections — Projections sur 3 ans</h2>
+  <div class="row s3" style="align-items:flex-start">
+    <div style="flex:1;min-width:300px">
+      <table class="tbl" style="margin-bottom:.75rem">
+        <thead><tr><th>Indicateur</th><th style="text-align:center">Année 1</th><th style="text-align:center">Année 2</th><th style="text-align:center">Année 3</th></tr></thead>
+        <tbody>
+          <tr><td>Chiffre d'affaires</td><td style="text-align:center">864 K MAD</td><td style="text-align:center">3 564 K MAD</td><td style="text-align:center;color:var(--green);font-weight:700">10 368 K MAD</td></tr>
+          <tr><td>Utilisateurs inscrits</td><td style="text-align:center">15 000</td><td style="text-align:center">45 000</td><td style="text-align:center;color:var(--blue);font-weight:700">100 000</td></tr>
+          <tr><td>Transactions/mois</td><td style="text-align:center">800</td><td style="text-align:center">3 000</td><td style="text-align:center">8 000</td></tr>
+          <tr><td>Marge nette</td><td style="text-align:center" class="neg">-278%</td><td style="text-align:center" class="neg">-18%</td><td style="text-align:center" class="pos">+31%</td></tr>
+        </tbody>
+      </table>
+      <div class="grid2" style="max-width:100%;gap:.6rem">
+        <div class="stat accent-bg"><div class="stat-val" style="font-size:1.3rem">2 850 000</div><div class="stat-label">MAD Investissement initial</div></div>
+        <div class="stat green-bg"><div class="stat-val" style="font-size:1.3rem">Mois 18</div><div class="stat-label">Seuil de rentabilité</div></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px">
+      <div class="card" style="padding:1rem">
+        <div style="font-size:.78rem;font-weight:700;color:var(--sub);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.06em">Évolution CA (K MAD)</div>
+        <div style="display:flex;align-items:flex-end;gap:.75rem;height:120px;padding:0 .5rem">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem;height:100%">
+            <div style="font-size:.68rem;font-weight:700;color:var(--sub)">864K</div>
+            <div style="width:100%;background:var(--blue);border-radius:5px 5px 0 0;height:14%"></div>
+            <div style="font-size:.65rem;color:var(--muted)">An 1</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem;height:100%">
+            <div style="font-size:.68rem;font-weight:700;color:var(--sub)">3 564K</div>
+            <div style="width:100%;background:var(--accent);border-radius:5px 5px 0 0;height:50%"></div>
+            <div style="font-size:.65rem;color:var(--muted)">An 2</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3rem;height:100%">
+            <div style="font-size:.68rem;font-weight:700;color:var(--sub)">10 368K</div>
+            <div style="width:100%;background:var(--green);border-radius:5px 5px 0 0;height:100%"></div>
+            <div style="font-size:.65rem;color:var(--muted)">An 3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 20 — REVENUE MODEL
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s20">
+  <div class="tag s1">Modèle de Revenus</div>
+  <h2 class="title s2">Revenue Model — Sources de Revenus</h2>
+  <div class="row s3" style="align-items:flex-start">
+    <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:.65rem">
+      <div class="card blue" style="display:flex;align-items:center;gap:1rem">
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--blue);min-width:3rem">70%</div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Commission</div><div class="card-body">15-20% par transaction client</div></div>
+      </div>
+      <div class="card accent" style="display:flex;align-items:center;gap:1rem">
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--accent);min-width:3rem">15%</div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Premium</div><div class="card-body">199 MAD/mois prestataires</div></div>
+      </div>
+      <div class="card green" style="display:flex;align-items:center;gap:1rem">
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--green);min-width:3rem">10%</div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Publicité</div><div class="card-body">Entreprises de services ciblées</div></div>
+      </div>
+      <div class="card yellow" style="display:flex;align-items:center;gap:1rem">
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--yellow);min-width:3rem">5%</div>
+        <div><div class="card-title" style="margin:0 0 .2rem">Services +</div><div class="card-body">Assurance, garanties additionnelles</div></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.65rem">
+      <div style="font-size:.78rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em">Key Metrics</div>
+      <div class="stat"><div class="stat-val">&lt; 25 MAD</div><div class="stat-label">CAC — Coût d'Acquisition</div></div>
+      <div class="stat green-bg"><div class="stat-val">&gt; 1 000 MAD</div><div class="stat-label">LTV — Valeur Vie Client</div></div>
+      <div class="stat accent-bg"><div class="stat-val">40:1</div><div class="stat-label">Ratio LTV/CAC (Année 3)</div></div>
+      <div class="stat"><div class="stat-val">65%</div><div class="stat-label">Taux Rétention 12 mois</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 21 — GO-TO-MARKET + LEGAL
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s21">
+  <div class="tag s1">Stratégie &amp; Légal</div>
+  <h2 class="title s2">Go-to-Market Strategy &amp; Legal Framework</h2>
+  <div class="row s3" style="align-items:flex-start">
+    <div style="flex:1.2;min-width:280px">
+      <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem">Phases de Lancement</div>
+      <div class="steps" style="flex-direction:column;gap:.4rem">
+        <div style="display:flex;gap:.75rem;padding:.65rem;background:var(--sky);border-radius:10px;border:1.5px solid rgba(26,86,219,.15)">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div><div style="font-size:.8rem;font-weight:700;color:var(--blue)">Pré-lancement (Mois -2 à 0)</div><div style="font-size:.72rem;color:var(--sub)">Branding · Landing page · 100 prestataires</div></div>
+        </div>
+        <div style="display:flex;gap:.75rem;padding:.65rem;background:var(--accent2);border-radius:10px;border:1.5px solid rgba(249,115,22,.15)">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div><div style="font-size:.8rem;font-weight:700;color:var(--accent)">Lancement (Mois 1-3)</div><div style="font-size:.72rem;color:var(--sub)">Casablanca only · Offre promo · Pub ciblée</div></div>
+        </div>
+        <div style="display:flex;gap:.75rem;padding:.65rem;background:var(--green2);border-radius:10px;border:1.5px solid rgba(22,163,74,.15)">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div><div style="font-size:.8rem;font-weight:700;color:var(--green)">Croissance (Mois 4-12)</div><div style="font-size:.72rem;color:var(--sub)">Expansion villes · Parrainage · Partenariats</div></div>
+        </div>
+      </div>
+      <div style="margin-top:.75rem">
+        <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">Canaux d'Acquisition Prioritaires</div>
+        <table class="tbl" style="font-size:.72rem">
+          <thead><tr><th>Canal</th><th style="text-align:right">Budget</th><th style="text-align:right">CAC Cible</th></tr></thead>
+          <tbody>
+            <tr><td>Facebook/Instagram Ads</td><td style="text-align:right">120K MAD</td><td style="text-align:right">35 MAD</td></tr>
+            <tr><td>Google Search</td><td style="text-align:right">80K MAD</td><td style="text-align:right">45 MAD</td></tr>
+            <tr><td>Influenceurs locaux</td><td style="text-align:right">60K MAD</td><td style="text-align:right">25 MAD</td></tr>
+            <tr><td>Parrainage</td><td style="text-align:right">40K MAD</td><td style="text-align:right">15 MAD</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.6rem">
+      <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem">Legal Framework &amp; Compliance</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+          <div style="font-size:.82rem;font-weight:700">Société Anonyme / SARL</div>
+          <div class="tag" style="margin:0;font-size:.62rem">Kénitra</div>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <div class="stat" style="flex:1;min-width:80px;padding:.5rem"><div class="stat-val" style="font-size:1rem">500K</div><div class="stat-label">MAD Capital</div></div>
+          <div class="stat green-bg" style="flex:1;min-width:80px;padding:.5rem"><div class="stat-val" style="font-size:1rem">99 ans</div><div class="stat-label">Durée</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:.8rem;font-weight:700;margin-bottom:.5rem">Licences &amp; Autorisations</div>
+        <div style="font-size:.75rem;display:flex;flex-direction:column;gap:.3rem">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--sub)">Registre de commerce</span><span style="color:var(--blue);font-weight:600">2K MAD</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--sub)">Patente annuelle</span><span style="color:var(--blue);font-weight:600">5K MAD/an</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--sub)">Déclaration CNDP</span><span style="color:var(--blue);font-weight:600">1K MAD</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--sub)">Dépôt marque OMPIC</span><span style="color:var(--blue);font-weight:600">3K MAD</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.25rem">
+        <span class="tech-pill" style="font-size:.68rem"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Loi 09-08 Data</span>
+        <span class="tech-pill" style="font-size:.68rem"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>PCI-DSS</span>
+        <span class="tech-pill" style="font-size:.68rem"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/></svg>CNDP</span>
+        <span class="tech-pill" style="font-size:.68rem"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/></svg>TVA</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 22 — SECTION 05
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s22">
+  <div class="section-num s1">05</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 05</div>
+    <h2 class="title s3">Risques &amp; Timeline</h2>
+    <p class="subtitle s4">Matrice des risques · Diagramme de Gantt 12 mois</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 23 — RISK MATRIX
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s23">
+  <div class="tag s1">Gestion des Risques</div>
+  <h2 class="title s2">Matrice des Risques</h2>
+  <p class="subtitle s3" style="margin-bottom:1.2rem">Stratégie de mitigation proactive avec revue trimestrielle</p>
+  <div class="row s4" style="align-items:flex-start">
+    <div style="flex:1;min-width:300px">
+      <div style="font-size:.68rem;color:var(--sub);font-weight:600;text-align:center;margin-bottom:.3rem;letter-spacing:.06em;text-transform:uppercase">← Probabilité →</div>
+      <div class="rmatrix">
+        <div class="rm-corner"></div>
+        <div class="rm-hdr">Probabilité FAIBLE</div>
+        <div class="rm-hdr">Probabilité ÉLEVÉE</div>
+        <div class="rm-side">Impact ÉLEVÉ</div>
+        <div class="rm-cell rm-warn">
+          <div class="rm-risk-tag">⚠️ Problèmes réglementaires</div>
+          <div class="rm-risk-tag">⚠️ Incidents de sécurité</div>
+        </div>
+        <div class="rm-cell rm-crit">
+          <div style="font-size:.65rem;font-weight:800;color:var(--red);margin-bottom:.3rem">🔴 CRITIQUE</div>
+          <div class="rm-risk-tag">Adoption lente du marché</div>
+        </div>
+        <div class="rm-side">Impact MOYEN</div>
+        <div class="rm-cell rm-ok">
+          <div style="font-size:.72rem;color:var(--green);font-weight:700">✅ Zone sûre</div>
+        </div>
+        <div class="rm-cell rm-med">
+          <div class="rm-risk-tag">⚠️ Concurrence accrue</div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1.2;min-width:280px;display:flex;flex-direction:column;gap:.6rem">
+      <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em">Plan de Mitigation</div>
+      <table class="tbl">
+        <thead><tr><th>Risque</th><th>Proba.</th><th>Impact</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Adoption lente</td><td><span style="color:var(--yellow);font-weight:600">Moyenne</span></td><td><span style="color:var(--red);font-weight:600">Élevé</span></td><td>Marketing agressif, offres promo</td></tr>
+          <tr><td>Concurrence accrue</td><td><span style="color:var(--red);font-weight:600">Élevée</span></td><td><span style="color:var(--yellow);font-weight:600">Moyen</span></td><td>Innovation continue, qualité</td></tr>
+          <tr><td>Problèmes réglementaires</td><td><span style="color:var(--green);font-weight:600">Faible</span></td><td><span style="color:var(--red);font-weight:600">Élevé</span></td><td>Veille juridique, conformité</td></tr>
+          <tr><td>Incidents de sécurité</td><td><span style="color:var(--green);font-weight:600">Faible</span></td><td><span style="color:var(--red);font-weight:600">Élevé</span></td><td>Audits réguliers, cyber assurance</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 24 — GANTT CHART
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s24">
+  <div class="tag s1">Planning</div>
+  <h2 class="title s2">Project Timeline — Gantt Chart</h2>
+  <p class="subtitle s3" style="margin-bottom:1rem">12-Month Execution Plan</p>
+  <div class="gantt-wrap s4">
+    <div style="display:flex;gap:1.2rem;justify-content:flex-end;margin-bottom:.5rem">
+      <div style="display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--sub)"><div style="width:16px;height:8px;border-radius:3px;background:var(--blue)"></div>Phase 1 — Préparation</div>
+      <div style="display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--sub)"><div style="width:16px;height:8px;border-radius:3px;background:var(--accent)"></div>Phase 2 — Lancement</div>
+      <div style="display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--sub)"><div style="width:16px;height:8px;border-radius:3px;background:var(--green)"></div>Phase 3 — Croissance</div>
+    </div>
+    <div class="gantt-mhdr">
+      <div></div>
+      <div class="gantt-months-hdr"><div class="g-mlabel">M1</div><div class="g-mlabel">M2</div><div class="g-mlabel">M3</div><div class="g-mlabel">M4</div><div class="g-mlabel">M5</div><div class="g-mlabel">M6</div><div class="g-mlabel">M7</div><div class="g-mlabel">M8</div><div class="g-mlabel">M9</div><div class="g-mlabel">M10</div><div class="g-mlabel">M11</div><div class="g-mlabel">M12</div></div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Constitution Équipe &amp; Structure</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-bar p1" style="grid-column:1/3">Équipe</div>
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+      </div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Conception UX/UI &amp; Spécifications</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-empty"></div>
+        <div class="g-bar p1" style="grid-column:2/5">UX/UI &amp; Specs</div>
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+      </div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Développement du MVP</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-empty"></div><div class="g-empty"></div>
+        <div class="g-bar p1" style="grid-column:3/8">Développement MVP</div>
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+      </div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Tests Beta &amp; Ajustements</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+        <div class="g-bar p2" style="grid-column:7/10">Tests Beta</div>
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+      </div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Lancement Public Casablanca</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+        <div class="g-bar p2" style="grid-column:9/11">🚀 Lancement</div>
+        <div class="g-empty"></div><div class="g-empty"></div>
+      </div>
+    </div>
+    <div class="gantt-row">
+      <div class="gantt-label">Expansion &amp; Optimisation</div>
+      <div class="gantt-months" style="grid-template-columns:repeat(12,1fr)">
+        <div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div><div class="g-empty"></div>
+        <div class="g-bar p3" style="grid-column:10/13">📈 Expansion villes</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:210px 1fr;gap:.6rem;margin-top:.4rem">
+      <div></div>
+      <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px">
+        <div style="grid-column:1/4;border-top:2px solid var(--blue);font-size:.6rem;color:var(--blue);font-weight:700;text-align:center;padding-top:.2rem">Phase 1</div>
+        <div style="grid-column:4/7;border-top:1px solid var(--border)"></div>
+        <div style="grid-column:7/10;border-top:2px solid var(--accent);font-size:.6rem;color:var(--accent);font-weight:700;text-align:center;padding-top:.2rem">Phase 2</div>
+        <div style="grid-column:10/13;border-top:2px solid var(--green);font-size:.6rem;color:var(--green);font-weight:700;text-align:center;padding-top:.2rem">Phase 3</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 25 — SECTION 06
+══════════════════════════════════════════════════════ -->
+<div class="slide section-slide" id="s25">
+  <div class="section-num s1">06</div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="stag s2">Section 06</div>
+    <h2 class="title s3">Technical Implementation &amp; Website</h2>
+    <p class="subtitle s4">Stack · Architecture · Services &amp; Intégrations</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 26 — COMPETITIVE ADVANTAGES
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s26">
+  <div class="tag s1">Avantages Concurrentiels</div>
+  <h2 class="title s2">Competitive Advantages</h2>
+  <p class="subtitle s3" style="margin-bottom:1.5rem">Ce qui nous différencie sur le marché marocain</p>
+  <div class="grid3 s4" style="max-width:1060px">
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="card-title">Vérification Complète</div>
+      <div class="card-body">Identité, compétences et antécédents de tous les prestataires vérifiés en 48h</div>
+    </div>
+    <div class="card green">
+      <div class="ic green"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <div class="card-title">Paiement Sécurisé (Escrow)</div>
+      <div class="card-body">Système d'escrow protégeant clients et prestataires — libéré après validation</div>
+    </div>
+    <div class="card accent">
+      <div class="ic accent"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="card-title">Support Multilingue</div>
+      <div class="card-body">Service client en arabe, français et darija — accessible à tous</div>
+    </div>
+    <div class="card yellow">
+      <div class="ic yellow"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="card-title">Assurance Incluse</div>
+      <div class="card-body">Responsabilité civile pour chaque intervention couverte automatiquement</div>
+    </div>
+    <div class="card red">
+      <div class="ic red"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+      <div class="card-title">Géolocalisation Avancée</div>
+      <div class="card-body">Matching intelligent basé sur la proximité GPS en temps réel</div>
+    </div>
+    <div class="card blue">
+      <div class="ic blue"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="card-title">Notation Transparente</div>
+      <div class="card-body">Système de reviews vérifié et authentique — pas de faux avis</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 27 — TECHNICAL STACK
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s27">
+  <div class="tag s1">Stack Technique</div>
+  <h2 class="title s2">Technical Stack</h2>
+  <div class="row s3" style="align-items:flex-start">
+    <div class="card blue" style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem"><div class="ic blue" style="margin:0"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><div style="font-weight:700;color:var(--blue)">Frontend Mobile</div></div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Framework : Flutter</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Compatible iOS &amp; Android</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>UI/UX : Material Design</div>
+      <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>State : Provider/Riverpod</div>
+    </div>
+    <div class="card accent" style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem"><div class="ic accent" style="margin:0"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div style="font-weight:700;color:var(--accent)">Backend &amp; API</div></div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Runtime : Node.js + Express</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>API RESTful + JWT auth</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Base de données : PostgreSQL</div>
+      <div class="chk"><div class="chk-icon ac"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Cache : Redis performances</div>
+    </div>
+    <div class="card green" style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem"><div class="ic green" style="margin:0"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div style="font-weight:700;color:var(--green)">Infrastructure</div></div>
+      <div class="chk"><div class="chk-icon gn"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Cloud : AWS (EC2, RDS, S3)</div>
+      <div class="chk"><div class="chk-icon gn"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Conteneurisation : Docker</div>
+      <div class="chk"><div class="chk-icon gn"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>CI/CD : GitHub Actions</div>
+      <div class="chk"><div class="chk-icon gn"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Monitoring : Datadog</div>
+    </div>
+  </div>
+  <div class="s4" style="width:100%;max-width:1040px;margin-top:.75rem">
+    <div style="font-size:.7rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">Services &amp; Intégrations</div>
+    <div style="display:flex;flex-wrap:wrap">
+      <span class="tech-pill"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>Google Maps · Géolocalisation</span>
+      <span class="tech-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07"/></svg>Firebase · Notifs push</span>
+      <span class="tech-pill accent"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>CMI · Paiement carte</span>
+      <span class="tech-pill"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2"/></svg>Twilio · SMS vérification</span>
+      <span class="tech-pill green"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>SendGrid · Emails</span>
+      <span class="tech-pill"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/></svg>AWS S3 · Stockage fichiers</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 28 — WEBSITE + FEATURES SUMMARY
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s28">
+  <div class="tag s1">Website &amp; Résumé</div>
+  <h2 class="title s2">BRICOLATES Website &amp; Features Summary</h2>
+  <p class="subtitle s3" style="margin-bottom:1.2rem">www.bricolates.com · Application développée avec Flutter pour iOS et Android</p>
+  <div class="row s4" style="align-items:flex-start">
+    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:.5rem">
+      <div class="web-feat"><div class="web-num">1</div><div><div style="font-size:.82rem;font-weight:700">Service Catalog</div><div style="font-size:.72rem;color:var(--sub)">Browse hundreds of professional categories</div></div></div>
+      <div class="web-feat"><div class="web-num">2</div><div><div style="font-size:.82rem;font-weight:700">Provider Directory</div><div style="font-size:.72rem;color:var(--sub)">Verified profiles with ratings and portfolios</div></div></div>
+      <div class="web-feat"><div class="web-num">3</div><div><div style="font-size:.82rem;font-weight:700">Online Booking</div><div style="font-size:.72rem;color:var(--sub)">Seamless scheduling and secure payment</div></div></div>
+      <div class="web-feat"><div class="web-num">4</div><div><div style="font-size:.82rem;font-weight:700">SEO Optimized</div><div style="font-size:.72rem;color:var(--sub)">High visibility on search engines for local services</div></div></div>
+      <div style="background:var(--sky);border-radius:10px;padding:.65rem;display:flex;align-items:center;gap:.5rem;margin-top:.3rem">
+        <div class="ic blue" style="margin:0;width:32px;height:32px;border-radius:8px;flex-shrink:0"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div><div style="font-size:.82rem;font-weight:700;color:var(--blue)">100% Responsive Design</div><div style="font-size:.7rem;color:var(--sub)">Multi-device compatible</div></div>
+      </div>
+    </div>
+    <div style="flex:1.3;min-width:280px">
+      <div style="font-size:.72rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Résumé Toutes Fonctionnalités</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <div class="feat-col" style="min-width:130px">
+          <div class="feat-col-hdr"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>UTILISATEUR</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Inscription rapide</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Profil personnalisé</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Adresses multiples</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Assistant IA</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Recommandations</div>
+        </div>
+        <div class="feat-col" style="min-width:130px">
+          <div class="feat-col-hdr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>RECHERCHE</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Par catégorie</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Filtres avancés</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Géolocalisation</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Historique</div>
+        </div>
+        <div class="feat-col" style="min-width:130px">
+          <div class="feat-col-hdr"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>PAIEMENT</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Carte bancaire CMI</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Mobile Money</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Paiement cash</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Système escrow</div>
+          <div class="feat-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Factures digitales</div>
+        </div>
+      </div>
+      <div style="margin-top:.5rem;font-size:.72rem;color:var(--sub)">
+        <strong style="color:var(--text)">Autres fonctionnalités :</strong> Multilingue (FR/AR/Darija) · Chat temps réel · Tableau de bord stats · Notation &amp; avis vérifiés · Badge Vérifié · Programme parrainage · Annulation gratuite · Notifications push · Rappels automatiques
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SLIDE 29 — CUSTOMER SUPPORT + CLOSING
+══════════════════════════════════════════════════════ -->
+<div class="slide" id="s29">
+  <div class="tag s1">Support &amp; Clôture</div>
+  <h2 class="title s2">Customer Support &amp; Merci</h2>
+  <div class="row s3" style="align-items:flex-start">
+    <div style="flex:1;min-width:260px">
+      <div style="font-size:.78rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem">We are here to help you 24/7</div>
+      <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem">
+        <div class="support-card"><div class="sup-ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><div style="font-size:.85rem;font-weight:700">Live Chat</div><div style="font-size:.73rem;color:var(--sub)">Instant response during business hours</div></div></div>
+        <div class="support-card"><div class="sup-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div style="font-size:.85rem;font-weight:700">Email · help@bricolates.com</div><div style="font-size:.73rem;color:var(--sub)">Response within 24h</div></div></div>
+        <div class="support-card"><div class="sup-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></div><div><div style="font-size:.85rem;font-weight:700">Complete FAQ</div><div style="font-size:.73rem;color:var(--sub)">Answers to frequent questions</div></div></div>
+        <div class="support-card"><div class="sup-ic"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.76 8.81"/></svg></div><div><div style="font-size:.85rem;font-weight:700">Customer Service · +212 6XX XXX XXX</div><div style="font-size:.73rem;color:var(--sub)">Lun–Sam 9h–18h</div></div></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div style="font-family:'Fraunces',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:900;color:var(--blue);margin-bottom:.5rem">Merci !</div>
+      <div class="cover-line" style="margin:.5rem auto 1rem"></div>
+      <div style="font-size:.95rem;color:var(--sub);margin-bottom:1.5rem;font-style:italic">L'excellence du service à portée de main</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-bottom:1rem">
+        <span class="team-badge"><span class="team-dot"></span>Ismail En-Naem</span>
+        <span class="team-badge"><span class="team-dot"></span>Anass Erroudani</span>
+        <span class="team-badge"><span class="team-dot"></span>Hamza Firano</span>
+        <span class="team-badge"><span class="team-dot"></span>Yassine Ziani</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.35rem;font-size:.8rem;color:var(--sub)">
+        <div style="display:flex;align-items:center;justify-content:center;gap:.5rem"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:var(--blue);stroke-width:2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>www.bricolates.com</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:.5rem"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:var(--blue);stroke-width:2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>help@bricolates.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<!-- ─── NAVIGATION ─── -->
+<nav class="nav">
+  <button onclick="prev()">← Préc.</button>
+  <div class="nav-dots" id="dots"></div>
+  <span class="slide-count" id="cnt">1 / 29</span>
+  <button onclick="next()">Suiv. →</button>
+</nav>
+
+<script>
+const TOTAL = 29;
+let cur = 1;
+
+function buildDots() {
+  const c = document.getElementById('dots');
+  c.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'nd' + (i === cur ? ' on' : '');
+    d.onclick = () => goTo(i);
+    d.title = 'Slide ' + i;
+    c.appendChild(d);
+  }
+  document.getElementById('cnt').textContent = cur + ' / ' + TOTAL;
+}
+
+function goTo(n) {
+  if (n < 1 || n > TOTAL) return;
+  const old = document.getElementById('s' + cur);
+  if (old) { old.classList.remove('active'); old.classList.add('exit'); setTimeout(() => old && old.classList.remove('exit'), 500); }
+  cur = n;
+  const nxt = document.getElementById('s' + cur);
+  if (nxt) nxt.classList.add('active');
+  buildDots();
+}
+
+function next() { goTo(cur + 1); }
+function prev() { goTo(cur - 1); }
+function toggleFS() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.key === 'f' || e.key === 'F') toggleFS();
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+});
+
+buildDots();
+</script>
+</body>
+</html>
